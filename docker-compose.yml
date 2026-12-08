@@ -3,25 +3,31 @@ name: dashjoin
 services:
 
   dashjoin:
-    image: dashjoin/platform:7.2.1
+    image: ${DJ_IMAGE:-dashjoin/platform}:${DJ_VERSION:-7.2.1}
     environment:
       DJ_ADMIN_PASS: ${DJ_ADMIN_PASS}
       DASHJOIN_HOME: /mnt/dashjoin/app
-      DASHJOIN_APPURL: ${DASHJOIN_APPURL}
+      # empty = use the existing folder as is (no git clone / pull on startup)
+      DASHJOIN_APPURL: ${DASHJOIN_APPURL:-}
       DASHJOIN_DATABASE_POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
-      GOOGLE_CLOUD_PROJECT: ${GOOGLE_CLOUD_PROJECT}
+      GOOGLE_CLOUD_PROJECT: ${GOOGLE_CLOUD_PROJECT:-}
     volumes: 
+      # the app folder; set DJ_APP_DIR to mount an existing app (relative to this file)
       - type: bind
-        source: ./volumes/dashjoin/
-        target: /mnt/dashjoin
+        source: ${DJ_APP_DIR:-./volumes/dashjoin/app}
+        target: /mnt/dashjoin/app
     ports:
-      - 8080:8080
-      - 8081:8081
+      - ${DJ_PORT:-8080}:8080
     depends_on:
-      - postgres
-      - aia
+      postgres:
+        condition: service_started
+      aia:
+        condition: service_started
+        required: false
 
+  # aia and mcp-proxy run with the "ai" profile (COMPOSE_PROFILES=ai in .env)
   aia:
+    profiles: [ai]
     image: dashjoin/aia:1.0.132
     environment:
       MCP_BUILTIN_URL: http://mcp-proxy:9090
@@ -52,14 +58,15 @@ services:
         source: ./volumes/aia/
         target: /app/dashjoin/data
     ports:
-      - 8001:8001
-      - 8002:8080
-      - 8501:8501
+      - ${AIA_PORT:-8001}:8001
+      - ${AIA_JUPYTER_PORT:-8002}:8080
+      - ${AIA_UI_PORT:-8501}:8501
     depends_on:
       - postgres
       - mcp-proxy
 
   mcp-proxy:
+    profiles: [ai]
     image: local/mcp-proxy
     environment:
       MCP_AUTH_TOKEN: ${MCP_AUTH_TOKEN}    
@@ -74,22 +81,22 @@ services:
       # Make Dashjoin upload folder visible to MCP filesystem tools
       # Note: cannot link to app/upload as this creates empty folder, which prevents git clone in first run!
       - type: bind
-        source: ./volumes/dashjoin/app/
+        source: ${DJ_APP_DIR:-./volumes/dashjoin/app}
         target: /data
 
     command: --config /mcp/config/mcp-proxy-config.json
 
     ports:
-      - 9090:9090
+      - ${MCP_PROXY_PORT:-9090}:9090
 
   postgres:
-    image: pgvector/pgvector:pg16
+    image: ${POSTGRES_IMAGE:-pgvector/pgvector:pg16}
     environment:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
     volumes:
       - postgres:/var/lib/postgresql/data
     ports:
-      - 5432:5432
+      - ${POSTGRES_PORT:-5432}:5432
 
 volumes:
   postgres:
