@@ -1,25 +1,30 @@
-# Build Local AI Apps with a few Clicks
+# Build local AI apps with a few clicks
 
-The features include:
+This Docker Compose setup runs the [Dashjoin platform](https://github.com/dashjoin/platform) together with an AI
+backend, an MCP proxy and PostgreSQL on your own machine. Apps are built with verifiable agentic engineering: AI
+writes only the essential logic (queries, rules and integrations), small enough for a person to review. The AI can
+run on local models with ollama, so your data stays on your machine.
 
-* Local install supporting ollama
+What you get:
+
+* Local models with ollama, or an external AI service of your choice
 * Multimodal chat
-* Retrieval Augmented Generation (incl. automated doc import)
-* MCP tool support (web search, file access, O365)
-* Custom tools implemented using the Dasjoin Platform and JSONata
+* Retrieval Augmented Generation, including automated document import
+* MCP tools such as web search, file access and Microsoft 365
+* Custom tools built on the Dashjoin platform with JSONata
 
-Please check out this tutorial:
+Watch the tutorial:
 
-<a href="https://www.youtube.com/watch?v=MvhzcPOY3HM"><img src="https://img.youtube.com/vi/MvhzcPOY3HM/mqdefault.jpg"></a>
+<a href="https://www.youtube.com/watch?v=MvhzcPOY3HM"><img src="https://img.youtube.com/vi/MvhzcPOY3HM/mqdefault.jpg" alt="Video: build local AI apps with Dashjoin"></a>
 
 ## Containers
 
-Dashjoin can be run in the following configuration
+The setup runs these containers:
 
-* [Platform](https://github.com/dashjoin/platform): the main Dashjoin Low Code Platform
+* [Platform](https://github.com/dashjoin/platform): the open-source Dashjoin platform
 * AIA: the AI backend
-* MCP-Proxy: Allows installing MCP tools to be used by AIA
-* Postgres: the database for both platform and AIA
+* MCP proxy: installs MCP tools for AIA to use
+* Postgres: the database for both the platform and AIA
 
 ## Getting Started
 
