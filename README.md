@@ -89,11 +89,15 @@ include:
 
 ```
 # dashjoin.env
-DJ_APP_DIR=../..      # mount the app folder (relative to vendor/docker-compose)
-DASHJOIN_APPURL=      # no git clone / pull on startup
+# mount the app folder (relative to vendor/docker-compose)
+DJ_APP_DIR=../..
+# empty: no git clone / pull on startup
+DASHJOIN_APPURL=
 DJ_PORT=8081
 POSTGRES_PORT=5433
 ```
+
+Put comments on their own line: Docker Compose takes a comment after an empty value as the value.
 
 Secrets (`POSTGRES_PASSWORD`, `DJ_ADMIN_PASS`) go into the app's `.env`, which overrides both files.
 The AI services aia and mcp-proxy only start with `docker compose --profile ai up`.
